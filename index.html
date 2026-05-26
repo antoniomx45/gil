@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Nuestro Universo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Raleway:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+ 
+:root{
+  --gold:#c9a84c;
+  --gold-l:#f0d070;
+  --rose:#e8a0b0;
+  --space:#000001; /* Vacío abismal */
+  --txt:rgba(255,255,255,.9);
+  --txt-s:rgba(255,255,255,.45);
+}
+ 
+html{height:100%}
+body{
+  background:var(--space);
+  color:var(--txt);
+  font-family:'Raleway',sans-serif;
+  overflow:hidden;
+  width:100vw;height:100vh;
+  cursor:none;
+  user-select:none;
+  -webkit-font-smoothing: antialiased;
+}
+ 
+/* ── CANVAS ── */
+#cvs{
+  position:fixed;inset:0;
+  width:100%;height:100%;
+  z-index:0;
+}
+ 
+/* ── CURSOR (Cinemático y sutil) ── */
+#cur,#cur2{
+  position:fixed;
+  border-radius:50%;
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  z-index:9999;
+}
+#cur{
+  width:3px;height:3px;
+  background:rgba(255,255,255,0.9);
+  box-shadow: 0 0 15px rgba(201,168,76,0.8);
+  mix-blend-mode:screen;
+  transition:transform .05s linear;
+}
+#cur2{
+  width:35px;height:35px;
+  border:1px solid rgba(255,255,255,.1);
+  z-index:9998;
+  transition:width .4s cubic-bezier(.25,.46,.45,.94),height .4s cubic-bezier(.25,.46,.45,.94),border-color .4s, background .4s;
+}
+body:has(button:hover) #cur2, body:has(.photo-card:hover) #cur2, body:has(.card:hover) #cur2, body:has(.letter-card:hover) #cur2, body:has(.holo-book:hover) #cur2{
+  width:55px;height:55px;
+  border-color:rgba(201,168,76,.6);
+  background: rgba(201,168,76,.08);
+  backdrop-filter: blur(3px);
+}
+ 
+/* ── OVERLAY ── */
+#ov{
+  position:fixed;inset:0;
+  z-index:10;
+  pointer-events:none;
+}
+ 
+/* ── INTRO ── */
+#intro{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  text-align:center;
+  pointer-events:all;
+  transition: opacity 2.5s cubic-bezier(.25,.46,.45,.94), transform 2.5s ease;
+}
+.i-date{
+  font-size:clamp(.6rem,1.2vw,.8rem);
+  letter-spacing:.6em;
+  color:rgba(255,255,255,0.4);
+  text-transform:uppercase;
+  font-weight:300;
+  margin-bottom:2rem;
+  opacity:0;
+  animation:up 2.5s 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.i-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(3.5rem,12vw,8.5rem);
+  font-weight:300;
+  line-height:1;
+  letter-spacing:.12em;
+  color:#fff;
+  text-shadow:0 0 60px rgba(255,255,255,.15);
+  opacity:0;
+  animation:up 2.5s 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.i-sub{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:clamp(1rem,2.5vw,1.5rem);
+  color:var(--gold-l);
+  letter-spacing:.3em;
+  margin-top:1.2rem;
+  opacity:0;
+  text-shadow: 0 0 20px rgba(201,168,76,0.3);
+  animation:up 2.5s 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.i-line{
+  width:1px;height:70px;
+  background:linear-gradient(180deg,rgba(201,168,76,0.8),transparent);
+  margin:2.5rem auto;
+  opacity:0;
+  animation:fi 2s 2.8s ease forwards;
+}
+.btn-ex{
+  padding:1.2rem 4rem;
+  background:rgba(0,0,0,.4);
+  border:1px solid rgba(255,255,255,.15);
+  color:rgba(255,255,255,.8);
+  font-family:'Raleway',sans-serif;
+  font-size:.7rem;
+  font-weight:400;
+  letter-spacing:.6em;
+  text-transform:uppercase;
+  cursor:pointer;
+  backdrop-filter:blur(25px);
+  -webkit-backdrop-filter:blur(25px);
+  transition:all .8s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity:0;
+  animation:up 2s 3.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  pointer-events:all;
+  position:relative;
+  overflow:hidden;
+  border-radius: 2px;
+}
+.btn-ex::before{
+  content:''; position:absolute; top:0; left:-100%; width:100%; height:100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+  transition: left 0.8s ease;
+}
+.btn-ex:hover::before{ left: 100%; }
+.btn-ex:hover{
+  background:rgba(201,168,76,.1);
+  border-color:rgba(201,168,76,.5);
+  color:#fff;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.6), inset 0 0 20px rgba(201,168,76,0.1);
+  transform: translateY(-3px);
+}
+ 
+/* ── CONTENT ── */
+#content{
+  position:absolute;inset:0;
+  opacity:0;pointer-events:none;
+  transition:opacity 3s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow-y:auto;overflow-x:hidden;
+  scroll-behavior:smooth;
+  scrollbar-width:none;
+}
+#content::-webkit-scrollbar{display:none;}
+#content.on{opacity:1;pointer-events:all}
+ 
+.snap{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  padding:2rem;
+  perspective: 1200px;
+}
+ 
+/* ── GLASS CARDS (AAA Holographic) ── */
+.card{
+  background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(0,0,0,0.4) 100%);
+  backdrop-filter: blur(20px) saturate(1.2);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,0.04);
+  border-top: 1px solid rgba(255,255,255,0.1);
+  border-left: 1px solid rgba(255,255,255,0.08);
+  border-radius: 6px;
+  padding: 4.5rem;
+  max-width: 650px;
+  width: 100%;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.7), inset 0 0 40px rgba(255,255,255,0.02);
+  transform-style: preserve-3d;
+  transition: transform 0.1s, box-shadow 0.6s ease;
+}
+.card:hover {
+  box-shadow: 0 50px 100px rgba(0,0,0,0.9), inset 0 0 60px rgba(255,255,255,0.03);
+}
+.card::before, .letter-card::before, .holo-book::before {
+  content:''; position:absolute; inset:0; z-index:3; pointer-events:none;
+  background: radial-gradient(circle at var(--mouseX) var(--mouseY), rgba(255,255,255,0.07), transparent 60%);
+  opacity: 0; transition: opacity 0.5s;
+}
+.card:hover::before, .letter-card:hover::before, .holo-book:hover::before { opacity: 1; }
+ 
+.c-tag{
+  font-size:.65rem;
+  letter-spacing:.6em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,0.35);
+  font-weight:400;
+  margin-bottom:2rem;
+}
+.c-name{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.5rem,6vw,4.5rem);
+  font-weight:300;
+  letter-spacing:.08em;
+  line-height:1.1;
+  color:#fff;
+  margin-bottom:1.5rem;
+  text-shadow: 0 15px 40px rgba(0,0,0,0.6);
+}
+.c-name em{font-style:italic;color:var(--gold-l)}
+.c-body{
+  font-size:1.05rem;
+  font-weight:200;
+  line-height:2.4;
+  letter-spacing:.06em;
+  color:rgba(255,255,255,.7);
+  margin:1.5rem 0;
+}
+.c-quote{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:clamp(1.4rem,3vw,2.2rem);
+  color:rgba(255,255,255,0.95);
+  line-height:1.5;
+  margin:2.5rem 0;
+  text-shadow: 0 0 20px rgba(255,255,255,0.1);
+}
+.c-div{
+  width:1px;height:45px;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.3),transparent);
+  margin:2.5rem auto;
+}
+ 
+/* ── GALLERY ── */
+#gal{padding:15vh 4vw 5vh}
+.gal-head{text-align:center;margin-bottom:7rem}
+.gal-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.8rem,5vw,4.5rem);
+  font-weight:300;
+  letter-spacing:.15em;
+  color:#fff;
+  margin-bottom:.8rem;
+  text-shadow: 0 10px 30px rgba(0,0,0,0.5);
+}
+.gal-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  gap:3.5rem;
+  max-width:1200px;
+  margin:0 auto;
+  perspective: 1500px;
+}
+.photo-card{
+  position:relative;
+  aspect-ratio:3/4;
+  background:rgba(0,0,0,.5);
+  border:1px solid rgba(255,255,255,.04);
+  overflow:hidden;
+  cursor:pointer;
+  border-radius: 4px;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(.25,.46,.45,.94), box-shadow 0.6s ease, border-color 0.6s;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+}
+.photo-card::before{
+  content:''; position:absolute; inset:0; z-index:3;
+  background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.1) 25%, transparent 30%);
+  transform: translateX(-150%) skewX(-15deg);
+  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.photo-card:hover::before { transform: translateX(150%) skewX(-15deg); }
+.photo-card:hover{
+  box-shadow:0 40px 80px rgba(0,0,0,.95), 0 0 60px rgba(201,168,76,.15);
+  border-color: rgba(255,255,255,0.15);
+}
+.photo-card img{
+  width:100%;height:100%;
+  object-fit:cover;
+  opacity:.5;
+  filter: grayscale(30%) contrast(1.2) brightness(0.85);
+  transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 4s ease, filter 1s ease;
+}
+.photo-card:hover img{
+  opacity:1; transform: scale(1.08); filter: grayscale(0%) contrast(1) brightness(1);
+}
+.photo-ov{
+  position:absolute;inset:0;
+  background:linear-gradient(to top,rgba(0,0,0,.95) 0%, transparent 55%);
+  opacity:0;
+  transition:opacity .7s ease;
+  display:flex;align-items:flex-end;
+  padding:2.5rem 2rem;
+  z-index:2;
+}
+.photo-card:hover .photo-ov{opacity:1}
+.photo-lbl{
+  font-family:'Cormorant Garamond',serif;
+  font-style:italic;
+  font-size:1.35rem;
+  color:rgba(255,255,255,.95);
+  letter-spacing:.06em;
+  transform: translateY(15px);
+  transition: transform 0.7s cubic-bezier(.25,.46,.45,.94);
+  text-shadow: 0 5px 20px rgba(0,0,0,1);
+}
+.photo-card:hover .photo-lbl{ transform: translateY(0); }
+
+/* ── CARTAS CÓSMICAS & LIBRO HOLOGRÁFICO ── */
+#letters-section {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10vh 4vw;
+  position: relative;
+  perspective: 1500px;
+}
+.letters-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4rem;
+  justify-content: center;
+  width: 100%;
+  max-width: 1200px;
+  z-index: 5;
+}
+.letter-card {
+  background: linear-gradient(150deg, rgba(255,255,255,0.02) 0%, rgba(0,0,0,0.6) 100%);
+  backdrop-filter: blur(25px) saturate(1.1);
+  -webkit-backdrop-filter: blur(25px);
+  border: 1px solid rgba(255,255,255,0.03);
+  border-top: 1px solid rgba(255,255,255,0.09);
+  border-left: 1px solid rgba(255,255,255,0.06);
+  border-radius: 8px;
+  padding: 4rem 3.5rem;
+  flex: 1 1 350px;
+  position: relative;
+  transform-style: preserve-3d;
+  box-shadow: 0 40px 80px rgba(0,0,0,0.8), inset 0 0 50px rgba(255,255,255,0.015);
+  transition: transform 0.1s, box-shadow 0.6s ease;
+  overflow: hidden;
+}
+.letter-card:hover {
+  box-shadow: 0 50px 100px rgba(0,0,0,0.95), inset 0 0 60px rgba(255,255,255,0.03), 0 0 30px rgba(201,168,76,0.05);
+}
+
+/* ── HOLO BOOK ── */
+.holo-book {
+  display: flex;
+  width: 100%;
+  max-width: 900px;
+  margin-top: 4rem;
+  background: linear-gradient(90deg, rgba(255,255,255,0.01) 0%, rgba(255,255,255,0.04) 50%, rgba(255,255,255,0.01) 100%);
+  backdrop-filter: blur(30px);
+  -webkit-backdrop-filter: blur(30px);
+  border-radius: 4px;
+  border: 1px solid rgba(255,255,255,0.05);
+  box-shadow: 0 50px 100px rgba(0,0,0,0.9), inset 0 0 30px rgba(255,255,255,0.02);
+  transform-style: preserve-3d;
+  position: relative;
+}
+.holo-book::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,0.15), transparent);
+  box-shadow: 0 0 20px rgba(201,168,76,0.2);
+  transform: translateX(-50%);
+}
+.book-page {
+  flex: 1;
+  padding: 4rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.bp-left { border-right: 1px solid rgba(0,0,0,0.5); }
+.bp-right { border-left: 1px solid rgba(255,255,255,0.02); }
+
+.letter-date { font-size: 0.65rem; letter-spacing: 0.5em; color: rgba(255,255,255,0.3); text-transform: uppercase; margin-bottom: 1.5rem; font-weight: 300; }
+.letter-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem, 3.5vw, 2.8rem); color: var(--gold-l); font-style: italic; font-weight: 300; margin-bottom: 2rem; text-shadow: 0 5px 25px rgba(201,168,76,0.2); }
+.letter-text { font-size: 1.05rem; font-weight: 200; line-height: 2.3; color: rgba(255,255,255,0.75); letter-spacing: 0.04em; }
+
+/* ── FINAL ── */
+#fin{
+  min-height:100vh;
+  display:flex;align-items:center;justify-content:center;
+  text-align:center;
+  padding:4rem 2rem;
+  position: relative;
+}
+.fin-inner{max-width:900px; transition: opacity 1.5s ease;}
+.fin-pre{
+  font-size:.7rem;
+  letter-spacing:.8em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,0.3);
+  margin-bottom:3.5rem;
+}
+.fin-q{
+  font-family:'Cormorant Garamond',serif;
+  font-weight:300;
+  font-size:clamp(2rem,5vw,3.5rem);
+  line-height:1.4;
+  letter-spacing:.1em;
+  color:#fff;
+  margin-bottom:3rem;
+  text-shadow: 0 0 50px rgba(255,255,255,0.2);
+}
+.fin-q em{
+  font-style:italic;
+  color:var(--gold-l);
+  display:block;
+  font-size:clamp(3rem,8vw,5.5rem);
+  margin:1.5rem 0;
+  text-shadow: 0 0 40px rgba(201,168,76,0.3);
+}
+.fin-date{
+  font-family:'Raleway',sans-serif;
+  color:rgba(255,255,255,.2);
+  font-size:.75rem;
+  letter-spacing:.7em;
+  margin-top:5rem;
+}
+ 
+/* ── AUDIO ── */
+#aud-c{
+  position:fixed;bottom:3rem;right:3rem;
+  z-index:100;opacity:0;
+  transition:opacity 2s ease;
+  pointer-events:none;
+}
+#aud-c.on{opacity:1;pointer-events:all}
+#aud-btn{
+  width:52px;height:52px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.08);
+  background:rgba(0,0,0,.4);
+  backdrop-filter:blur(20px);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;
+  color:rgba(255,255,255,.5);
+  transition:all .6s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+}
+#aud-btn:hover{
+  border-color:rgba(255,255,255,.4);
+  color:#fff;
+  transform: scale(1.15);
+  box-shadow: 0 15px 40px rgba(0,0,0,0.8), 0 0 20px rgba(255,255,255,0.1);
+}
+ 
+/* ── KEYFRAMES ── */
+@keyframes up{from{opacity:0;transform:translateY(40px) scale(0.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+ 
+<div id="cur"></div>
+<div id="cur2"></div>
+<canvas id="cvs"></canvas>
+ 
+<div id="ov">
+  <section id="intro">
+    <p class="i-date">08 · 12 · 2022</p>
+    <h1 class="i-title">Nuestro<br>Universo</h1>
+    <p class="i-sub">Joana &amp; Yo</p>
+    <div class="i-line"></div>
+    <button class="btn-ex" id="btn-ex">Entrar al vacío</button>
+  </section>
+ 
+  <div id="content">
+    <div class="snap">
+      <div class="card js-tilt">
+        <p class="c-tag">Conexión Cósmica</p>
+        <h2 class="c-name"><em>Mi Joanita</em></h2>
+        <p class="c-body">
+          Mi morenita linda, mi flaquita hermosa.<br>
+          Desde ese primer momento supe que eras<br>
+          la anomalía más hermosa en mi universo.
+        </p>
+        <p class="c-quote">"La única y solo tú"</p>
+      </div>
+    </div>
+ 
+    <div class="snap">
+      <div class="card js-tilt">
+        <p class="c-tag">Registro · I</p>
+        <h2 class="c-name">Bajo el cielo abierto</h2>
+        <div class="c-div"></div>
+        <p class="c-body">
+          Ese picnic donde el espacio y el tiempo se detuvieron.<br>
+          La hierba, el viento, tu risa.<br>
+          Todo perfecto. Todo nuestro.
+        </p>
+      </div>
+    </div>
+ 
+    <div class="snap">
+      <div class="card js-tilt">
+        <p class="c-tag">Registro · II</p>
+        <h2 class="c-name">Donde el mar nos vio</h2>
+        <div class="c-div"></div>
+        <p class="c-body">
+          El viaje a la playa.<br>
+          La inmensidad del océano no era nada<br>
+          comparada con la profundidad de tus ojos.
+        </p>
+      </div>
+    </div>
+ 
+    <section id="gal">
+      <div class="gal-head">
+        <p class="c-tag">Fragmentos Holográficos</p>
+        <h2 class="gal-title">Nuestra Galaxia</h2>
+      </div>
+      <div class="gal-grid" id="gal-grid"></div>
+    </section>
+
+    <section id="letters-section" class="snap">
+      <div class="gal-head" style="margin-bottom: 3rem;">
+        <p class="c-tag">Transmisiones Cósmicas</p>
+        <h2 class="gal-title">Mensajes en el Vacío</h2>
+      </div>
+      
+      <div class="letters-container" id="letters-container">
+        </div>
+      
+      <div class="holo-book js-tilt">
+        <div class="book-page bp-left">
+          <p class="c-tag">Bitácora Estelar</p>
+          <h3 class="letter-title">La Historia de Nosotros</h3>
+          <p class="letter-text">Cada página escrita en polvo de estrellas. Eres el destino que no sabía que estaba buscando, mi hogar en la infinidad del cosmos.</p>
+        </div>
+        <div class="book-page bp-right">
+          <h3 class="letter-title" style="font-size: 1.8rem; margin-top: 1rem;"><em>Para siempre, flaquita.</em></h3>
+          <div class="c-div"></div>
+          <p class="letter-text">No hay agujero negro que pueda absorber lo que siento, ni distancia espacial que apague nuestra luz.</p>
+        </div>
+      </div>
+    </section>
+ 
+    <div id="fin" class="snap">
+      <div class="fin-inner">
+        <p class="fin-pre" id="fin-pre">Secuencia Final</p>
+        <div class="fin-q" id="fin-q">
+          ✨<br>
+          Y en cualquier galaxia…<br>
+          <em>siempre serás tú.</em><br>
+          💗🌌
+        </div>
+        <p class="fin-date" id="fin-date">08 · 12 · 2022</p>
+      </div>
+    </div>
+  </div>
+</div>
+ 
+<div id="aud-c">
+  <button id="aud-btn" title="Música">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path id="aud-ico" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+    </svg>
+  </button>
+</div>
+<audio id="snd" loop preload="none"></audio>
+ 
+<div id="lb" style="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.95);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .6s ease;backdrop-filter:blur(15px);">
+  <img id="lb-img" style="max-width:85vw;max-height:85vh;object-fit:contain;box-shadow:0 30px 80px rgba(0,0,0,1);border:1px solid rgba(255,255,255,.05);" src="" alt="">
+</div>
+ 
+<script>
+window.MUSIC_URL = "La gloria eres tu - Luis Miguel.mpeg";
+window.PHOTOS = [
+  "img/foto1.jpg", "img/foto2.jpg", "img/foto7.jpg",
+  "img/foto6.jpg", "img/foto5.jpg", "img/foto9.jpg",
+  "img/foto3.jpg", "img/foto8.jpg", "img/foto4.jpg"
+];
+window.PHOTO_LABELS = [
+  "Nuestro inicio", "El picnic", "La playa",
+  "Mi joanita", "Siempre juntos", "Nuestro universo",
+  "La tarde que se quedó", "Dos almas", "Nuestra historia"
+];
+window.PHOTO_COUNT = 9;
+
+// CONFIGURACIÓN DE LAS CARTAS CÓSMICAS
+window.LETTERS = [
+  {
+    title: "Primera Órbita",
+    date: "10 · 01 · 2023",
+    text: "El espacio es vasto y frío, pero desde que entraste en mi órbita, cada rincón de mi universo cobró sentido. Eres la anomalía más hermosa que pudo pasarme."
+  },
+  {
+    title: "Gravedad Cero",
+    date: "Presente",
+    text: "No importa cuántos años luz nos separen de otras estrellas, ni los vacíos que encontremos. Mientras estemos juntos en esta nave, tú siempre serás mi centro de gravedad."
+  }
+];
+
+// MENSAJES OCULTOS HOLOGRÁFICOS (CONSTELACIONES)
+window.HIDDEN_MESSAGES = [
+  "08 · 12 · 2022",
+  "La única y solo tú",
+  "Mi joanita",
+  "Nuestro universo",
+  "mi morenita linda",
+  "flaquita"
+];
+</script>
+ 
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+ 
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer }  from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass }      from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass }      from 'three/addons/postprocessing/ShaderPass.js';
+ 
+// ───────────────────────────────────────────────────
+// CORE RENDERER
+// ───────────────────────────────────────────────────
+const canvas = document.getElementById('cvs');
+const W = window.innerWidth, H = window.innerHeight;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.65;
+ 
+const scene  = new THREE.Scene();
+scene.background = new THREE.Color(0x000000);
+scene.fog = new THREE.FogExp2(0x000001, 0.008); 
+ 
+const camera = new THREE.PerspectiveCamera(45, W/H, 0.1, 2000); 
+camera.position.set(0, 10, 85);
+ 
+// ───────────────────────────────────────────────────
+// POST PROCESSING PREMIUM (Físico e Inmersivo)
+// ───────────────────────────────────────────────────
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+ 
+const bloom = new UnrealBloomPass(new THREE.Vector2(W, H), 0.65, 0.6, 0.85); 
+composer.addPass(bloom);
+ 
+const cinematicShader = {
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uIntensity: { value: 1.0 } },
+  vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader:`
+    uniform sampler2D tDiffuse;
+    uniform float uTime; uniform float uIntensity;
+    varying vec2 vUv;
+    float random(vec2 p) { return fract(sin(dot(p.xy, vec2(12.9898,78.233))) * 43758.5453); }
+    float noise(vec2 p) {
+      vec2 i = floor(p); vec2 f = fract(p); vec2 u = f*f*(3.0-2.0*f);
+      return mix(mix(random(i), random(i+vec2(1.0,0.0)), u.x), mix(random(i+vec2(0.0,1.0)), random(i+vec2(1.0,1.0)), u.x), u.y);
+    }
+    
+    void main(){
+      vec2 p = vUv; vec2 m = p - 0.5; float r2 = dot(m, m);
+      vec2 uv = p + m * (r2 * 0.10); // Lente
+      
+      vec2 offset = m * 0.006 * length(m) * uIntensity; // CA dinámica
+      float r = texture2D(tDiffuse, uv + offset).r;
+      float g = texture2D(tDiffuse, uv).g;
+      float b = texture2D(tDiffuse, uv - offset).b;
+      vec3 color = vec3(r,g,b);
+      
+      float dist = distance(vUv, vec2(0.5));
+      float vignette = smoothstep(1.15, 0.25 * (2.0-uIntensity), dist * 1.15); // Viñeta reacciona al final
+      
+      float dirt = noise(vUv * 8.0) * 0.03 * (1.0 - vignette) * max(r, max(g,b));
+      color += vec3(dirt); color *= vignette;
+      float grain = (random(vUv + uTime * 0.05) - 0.5) * 0.035;
+      
+      gl_FragColor = vec4(color + grain, 1.0);
+    }`
+};
+const cinematicPass = new ShaderPass(cinematicShader);
+composer.addPass(cinematicPass);
+ 
+// ───────────────────────────────────────────────────
+// BLACK HOLE AAA
+// ───────────────────────────────────────────────────
+const bhG = new THREE.Group();
+scene.add(bhG);
+ 
+// Horizonte
+const bhMat = new THREE.ShaderMaterial({
+  vertexShader:`varying vec3 vN; void main(){vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec3 vN; void main(){ float rim=1.-max(0.,dot(vN,vec3(0.,0.,1.))); rim=smoothstep(0.85,1.,rim); gl_FragColor=vec4(mix(vec3(0.),vec3(0.002,0.008,0.015),rim),1.); }`,
+});
+bhG.add(new THREE.Mesh(new THREE.SphereGeometry(4.5, 64, 64), bhMat));
+ 
+// Photon Ring
+const glowMat = new THREE.ShaderMaterial({
+  vertexShader:`varying vec3 vN; void main(){vN=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec3 vN; void main(){ float rim=1.-abs(dot(vN,vec3(0.,0.,1.))); float lens=pow(rim,4.); float pRing=smoothstep(.75,.82,rim)*smoothstep(1.,.82,rim); vec3 c=vec3(0.01,0.03,0.1)*lens; c+=vec3(1.,0.5,0.15)*pRing*1.5; gl_FragColor=vec4(c,lens*.4+pRing*.8); }`,
+  transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.BackSide
+});
+bhG.add(new THREE.Mesh(new THREE.SphereGeometry(4.88, 64, 64), glowMat));
+ 
+// Disco de Acreción
+(()=>{
+  const iR=4.6, oR=13.0, seg=256, rngs=100, pos=[], uv=[], idx=[];
+  for(let r=0;r<=rngs;r++){
+    const t=r/rngs, rad=iR+(oR-iR)*t;
+    for(let s=0;s<=seg;s++){
+      const th=(s/seg)*Math.PI*2, wy=Math.sin(th*6+r*0.8)*0.12*(1-t); 
+      pos.push(Math.cos(th)*rad, wy, Math.sin(th)*rad); uv.push(s/seg, t);
+    }
+  }
+  for(let r=0;r<rngs;r++){
+    for(let s=0;s<seg;s++){ const a=r*(seg+1)+s, b=a+seg+1; idx.push(a,b,a+1,b,b+1,a+1); }
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pos),3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(uv),2));
+  geo.setIndex(idx);
+ 
+  const diskMat=new THREE.ShaderMaterial({
+    uniforms:{ uT:{value:0}, uPulse:{value:0} },
+    vertexShader:`varying vec2 vUv; void main(){vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`
+      uniform float uT, uPulse; varying vec2 vUv;
+      float random(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+      float noise(vec2 p){ vec2 i=floor(p), f=fract(p); vec2 u=f*f*(3.-2.*f); return mix(mix(random(i),random(i+vec2(1.,0.)),u.x),mix(random(i+vec2(0.,1.)),random(i+vec2(1.,1.)),u.x),u.y); }
+      void main(){
+        float ang=vUv.x*6.2832, t=vUv.y;
+        vec2 warp=vec2(noise(vec2(ang*2.,t*4.-uT*0.3)),noise(vec2(ang*3.,t*5.+uT*0.3)))*0.1;
+        float wT=t+warp.y, speed=mix(6.,0.3,wT), ra=ang-uT*speed;
+        float doppler=pow(cos(ra)*.5+.5, 3.)*.9+.1;
+        vec3 colCore=vec3(1.,0.45,0.1), colMid=vec3(0.4,0.08,0.02), colOut=vec3(0.002,0.005,0.02);
+        vec3 color;
+        if(wT<.15) color=mix(colCore,colCore,wT/.15); else if(wT<.5) color=mix(colCore,colMid,(wT-.15)/.35); else color=mix(colMid,colOut,(wT-.5)/.5);
+        float gas=noise(vec2(ang*15.,wT*25.-uT*1.2)) + noise(vec2(ang*8.-uT*2.,wT*12.))*.5; gas=pow(gas,1.5); 
+        float fade=smoothstep(0.,.1,wT)*(1.-smoothstep(.65,1.,wT)); 
+        
+        // HEARTBEAT (uPulse): El latido orgánico
+        float audioPuls = 1.0 + (uPulse * 0.7 * smoothstep(1.0, 0.0, wT));
+        
+        gl_FragColor = vec4(color*gas*doppler*audioPuls*2.5, fade*gas*doppler*0.9);
+      }`,
+    transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, side:THREE.DoubleSide,
+  });
+  const disk = new THREE.Mesh(geo, diskMat); disk.rotation.x = Math.PI * 0.12; bhG.add(disk);
+})();
+ 
+// ───────────────────────────────────────────────────
+// PROFUNDIDAD ESTELAR & STAR BENDING (LENTE GRAVITACIONAL)
+// ───────────────────────────────────────────────────
+function createCinematicStars(count, sizeMin, sizeMax, colorHex, radiusMax) {
+  const geo = new THREE.BufferGeometry();
+  const pos = new Float32Array(count * 3), sizes = new Float32Array(count);
+  for(let i=0; i<count; i++){
+    const r = radiusMax * Math.pow(Math.random(), 0.6), th = Math.random()*2*Math.PI, phi = Math.acos(2*Math.random()-1);
+    pos[i*3] = r*Math.sin(phi)*Math.cos(th); pos[i*3+1] = r*Math.sin(phi)*Math.sin(th); pos[i*3+2] = r*Math.cos(phi);
+    sizes[i] = sizeMin + Math.random() * (sizeMax - sizeMin);
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+  
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(colorHex) }, uOpacity: { value: 0.9 }, uTime: { value: 0 } },
+    vertexShader: `
+      attribute float aSize; varying float vDist; uniform float uTime;
+      void main(){
+        vec3 p = position;
+        float d = length(p.xy);
+        // GRAVITATIONAL STAR BENDING (Lente gravitacional curvando estrellas de fondo)
+        if(p.z < 0.0 && d < 45.0) {
+            float lens = 40.0 / (d * d + 1.0);
+            p.xy += normalize(p.xy) * lens * abs(p.z) * 0.08;
+        }
+        vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
+        vDist = -mvPos.z;
+        float twinkle = sin(uTime * 1.2 + position.x * 20.0) * 0.5 + 0.5;
+        float focus = smoothstep(0.0, 30.0, vDist), dofSize = mix(8.0, 1.0, focus); 
+        gl_PointSize = (aSize + twinkle * aSize * 0.4) * (150.0 / vDist) * dofSize;
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor; uniform float uOpacity; varying float vDist;
+      void main(){
+        vec2 cxy = 2.0 * gl_PointCoord - 1.0; float r = dot(cxy, cxy); if(r > 1.0) discard;
+        float focus = smoothstep(0.0, 30.0, vDist), edgeSoftness = mix(0.05, 1.0, focus); 
+        float alpha = smoothstep(1.0, 1.0 - edgeSoftness, r) * uOpacity;
+        float distFade = smoothstep(400.0, 50.0, vDist) * smoothstep(0.0, 10.0, vDist);
+        alpha *= mix(0.12, 1.0, focus); 
+        gl_FragColor = vec4(uColor, alpha * distFade);
+      }
+    `,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+  });
+  return new THREE.Points(geo, mat);
+}
+const farStars = createCinematicStars(8000, 0.4, 0.8, 0x223355, 450); 
+const midStars = createCinematicStars(3000, 0.6, 1.5, 0x7799bb, 250); 
+const nearStars = createCinematicStars(1500, 1.0, 3.0, 0xffeedd, 90); 
+scene.add(farStars, midStars, nearStars);
+ 
+// ATMOSFERA CINEMÁTICA (Polvo denso volumétrico)
+const dustCount = 2500;
+const dustGeo = new THREE.BufferGeometry();
+const dustPos = new Float32Array(dustCount*3);
+for(let i=0;i<dustCount;i++) {
+  dustPos[i*3] = (Math.random()-0.5)*120; dustPos[i*3+1] = (Math.random()-0.5)*120; dustPos[i*3+2] = (Math.random()-0.5)*120 + 40; 
+}
+dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos,3));
+const dustMat = new THREE.ShaderMaterial({
+  uniforms: { uColor: { value: new THREE.Color(0x445577) }, uOpacity: { value: 0.08 } }, // Opacidad más baja, niebla real
+  vertexShader: `varying float vDist; void main(){ vec4 mvPos = modelViewMatrix * vec4(position,1.); vDist=-mvPos.z; gl_PointSize = 800.0 / vDist; gl_Position = projectionMatrix * mvPos; }`,
+  fragmentShader: `uniform vec3 uColor; uniform float uOpacity; varying float vDist; void main(){ vec2 cxy = 2.0*gl_PointCoord-1.0; float r = dot(cxy,cxy); if(r>1.0) discard; float a = smoothstep(1.0,0.0,r)*uOpacity; gl_FragColor=vec4(uColor, a); }`,
+  transparent: true, blending: THREE.AdditiveBlending, depthWrite: false
+});
+const dustSys = new THREE.Points(dustGeo, dustMat); scene.add(dustSys);
+
+// ───────────────────────────────────────────────────
+// NUEVO: ESTRELLAS FUGACES (SHOOTING STARS)
+// ───────────────────────────────────────────────────
+const shootingStars = [];
+const ssMat = new THREE.LineBasicMaterial({ color: 0xffeebb, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending });
+for(let i=0; i<4; i++) {
+  const geo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,0)]);
+  const line = new THREE.Line(geo, ssMat);
+  line.userData = {
+    active: false, timer: Math.random() * 500, length: 15 + Math.random()*20,
+    speed: 1.5 + Math.random()*1, dir: new THREE.Vector3(), pos: new THREE.Vector3()
+  };
+  shootingStars.push(line); scene.add(line);
+}
+
+// ───────────────────────────────────────────────────
+// NUEVO: CONSTELACIONES Y MENSAJES OCULTOS HOLOGRÁFICOS
+// ───────────────────────────────────────────────────
+const holoGroup = new THREE.Group(); scene.add(holoGroup);
+function createHoloText(text, color, scale) {
+  const canvas = document.createElement('canvas'); canvas.width = 1024; canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  ctx.font = 'italic 50px "Cormorant Garamond"'; ctx.fillStyle = color;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.shadowColor = color; ctx.shadowBlur = 20;
+  ctx.fillText(text, 512, 128);
+  const tex = new THREE.CanvasTexture(canvas);
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false });
+  const sprite = new THREE.Sprite(mat); sprite.scale.set(scale, scale*0.25, 1);
+  return sprite;
+}
+
+// Crear constelaciones sutiles (Líneas)
+const constMat = new THREE.LineBasicMaterial({ color: 0x88aacc, transparent: true, opacity: 0.15, blending: THREE.AdditiveBlending });
+window.HIDDEN_MESSAGES.forEach((msg, idx) => {
+  // Posiciones pseudo-aleatorias alrededor de la galaxia
+  const angle = (idx / window.HIDDEN_MESSAGES.length) * Math.PI * 2;
+  const rad = 45 + Math.random() * 20;
+  const y = (Math.random() - 0.5) * 30;
+  const px = Math.cos(angle) * rad, pz = Math.sin(angle) * rad;
+  
+  // Añadir el Sprite
+  const sprite = createHoloText(msg, '#e8a0b0', 25);
+  sprite.position.set(px, y, pz);
+  
+  // Dibujar líneas de constelación hacia estrellas falsas cercanas
+  const pts = [];
+  pts.push(new THREE.Vector3(px, y, pz));
+  pts.push(new THREE.Vector3(px + (Math.random()-0.5)*10, y + (Math.random()-0.5)*10, pz + (Math.random()-0.5)*10));
+  pts.push(new THREE.Vector3(px + (Math.random()-0.5)*15, y + (Math.random()-0.5)*15, pz + (Math.random()-0.5)*15));
+  const cGeo = new THREE.BufferGeometry().setFromPoints(pts);
+  const cLine = new THREE.Line(cGeo, constMat);
+  
+  const struct = new THREE.Group(); struct.add(sprite, cLine);
+  struct.userData = { baseY: y, phase: Math.random() * Math.PI * 2 }; // Para animación flotante
+  holoGroup.add(struct);
+});
+
+// ───────────────────────────────────────────────────
+// INICIALIZACIÓN DE GALERÍA Y CARTAS (HTML)
+// ───────────────────────────────────────────────────
+const grid = document.getElementById('gal-grid');
+for(let i=0;i<window.PHOTO_COUNT;i++){
+  const src = window.PHOTOS[i]||null, lbl = window.PHOTO_LABELS[i]||`Memoria ${i+1}`;
+  const card = document.createElement('div'); card.className='photo-card js-tilt';
+  if(src){
+    card.innerHTML=`<img src="${src}" alt="${lbl}" loading="lazy"><div class="photo-ov"><span class="photo-lbl">${lbl}</span></div>`;
+    card.addEventListener('click', () => { document.getElementById('lb-img').src=src; document.getElementById('lb').style.opacity='1'; document.getElementById('lb').style.pointerEvents='all'; });
+  }
+  grid.appendChild(card);
+}
+document.getElementById('lb').addEventListener('click', function(){ this.style.opacity='0'; this.style.pointerEvents='none'; });
+
+const lettersContainer = document.getElementById('letters-container');
+window.LETTERS.forEach(letter => {
+  const lCard = document.createElement('div'); lCard.className = 'letter-card js-tilt';
+  lCard.innerHTML = `<div class="letter-date">${letter.date}</div><h3 class="letter-title">${letter.title}</h3><p class="letter-text">${letter.text}</p>`;
+  lettersContainer.appendChild(lCard);
+});
+ 
+// ───────────────────────────────────────────────────
+// INTERACCIÓN Y AUDIO REACTIVITY (Heartbeat System)
+// ───────────────────────────────────────────────────
+let mX=0, mY=0, tX=0, tY=0, camDist=95, camDistT=35, camAngle=0, camH=10, camHT=6, camPhase='intro', finalOpacity=1.0;
+ 
+document.addEventListener('mousemove',e=>{
+  mX=(e.clientX/W-.5)*2; mY=-(e.clientY/H-.5)*2;
+  document.querySelectorAll('.card, .letter-card, .holo-book').forEach(card => {
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mouseX', `${e.clientX - rect.left}px`);
+    card.style.setProperty('--mouseY', `${e.clientY - rect.top}px`);
+  });
+});
+ 
+let tiltBase = 0;
+document.addEventListener('mousemove', e => {
+  document.querySelectorAll('.js-tilt').forEach(card => {
+    const rect = card.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width, py = (e.clientY - rect.top) / rect.height;
+    if(px > 0 && px < 1 && py > 0 && py < 1) {
+      card.style.transform = `perspective(1500px) rotateX(${(py - 0.5) * -10}deg) rotateY(${(px - 0.5) * 10}deg) scale3d(1.02, 1.02, 1.02) translateY(${tiltBase}px)`;
+    } else {
+      card.style.transform = `perspective(1500px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1) translateY(${tiltBase}px)`;
+    }
+  });
+});
+ 
+let actx=null, analyser=null, rawBass=0, pulseVal=0, playing=false;
+const sndEl = document.getElementById('snd'), audBtn = document.getElementById('aud-btn');
+ 
+function initAudio(){
+  if(!window.MUSIC_URL||actx) return;
+  sndEl.src=window.MUSIC_URL; actx=new(window.AudioContext||window.webkitAudioContext)();
+  analyser=actx.createAnalyser(); analyser.fftSize=256;
+  const src=actx.createMediaElementSource(sndEl); src.connect(analyser); analyser.connect(actx.destination);
+}
+function getBass(){
+  if(!analyser) return 0;
+  const d=new Uint8Array(analyser.frequencyBinCount); analyser.getByteFrequencyData(d);
+  return Math.pow((d[1] + d[2] + d[3]) / (3 * 255.0), 1.8); 
+}
+audBtn.addEventListener('click',()=>{
+  if(!window.MUSIC_URL) return;
+  if(!actx) initAudio();
+  if(playing){ sndEl.pause(); playing=false; document.getElementById('aud-ico').setAttribute('d','M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z'); } 
+  else { sndEl.play().catch(()=>{}); playing=true; document.getElementById('aud-ico').setAttribute('d','M6 19h4V5H6v14zm8-14v14h4V5h-4z'); }
+});
+ 
+// ───────────────────────────────────────────────────
+// LÓGICA DE SCROLL Y COLAPSO FINAL DRAMÁTICO
+// ───────────────────────────────────────────────────
+const intro = document.getElementById('intro'), content = document.getElementById('content'), audCtrl = document.getElementById('aud-c');
+ 
+document.getElementById('btn-ex').addEventListener('click',()=>{
+  intro.style.transform = 'scale(1.1) translateY(-20px)'; intro.style.opacity = '0'; intro.style.pointerEvents = 'none';
+  camDistT = 32; camPhase = 'orbit'; bloom.strength = 1.6; setTimeout(()=> bloom.strength = 0.65, 1200);
+  setTimeout(()=>{
+    content.classList.add('on'); audCtrl.classList.add('on');
+    if(window.MUSIC_URL&&!playing){ initAudio(); sndEl.play().catch(()=>{}); playing=true; document.getElementById('aud-ico').setAttribute('d','M6 19h4V5H6v14zm8-14v14h4V5h-4z'); }
+  },2000);
+});
+ 
+content.addEventListener('scroll',()=>{
+  const p = content.scrollTop / (content.scrollHeight - content.clientHeight) || 0;
+  camHT = 6 - (p * 26); camDistT = 32 + (p * 6);
+ 
+  // EL COLAPSO FINAL (Universo muriendo lentamente)
+  if(p > 0.93) {
+    camPhase = 'end';
+    const endFactor = (p - 0.93) / 0.07; 
+    camDistT = 32 + (endFactor * 400); // Alejamiento infinito
+    finalOpacity = Math.max(0.0, 1.0 - (endFactor * 1.5)); // Todo se apaga
+    
+    camera.fov += (95 - camera.fov) * 0.04; // Vértigo Extremo
+    bhG.scale.lerp(new THREE.Vector3(0.001, 0.001, 0.001), 0.02); // Implosión del agujero negro
+    cinematicPass.uniforms.uIntensity.value += (2.0 - cinematicPass.uniforms.uIntensity.value) * 0.05; // Más CA y viñeta en el colapso
+    
+    // Apagar textos holográficos sutilmente
+    holoGroup.children.forEach(c => c.children.forEach(cc => { if(cc.material.opacity) cc.material.opacity *= 0.9; }));
+  } else {
+    camPhase = 'orbit';
+    finalOpacity = 1.0;
+    camera.fov += (45 - camera.fov) * 0.05; 
+    bhG.scale.lerp(new THREE.Vector3(1, 1, 1), 0.05);
+    cinematicPass.uniforms.uIntensity.value += (1.0 - cinematicPass.uniforms.uIntensity.value) * 0.1;
+  }
+  camera.updateProjectionMatrix();
+});
+ 
+// ───────────────────────────────────────────────────
+// ANIMATION LOOP (Core Cinematográfico AAA)
+// ───────────────────────────────────────────────────
+let t=0; const clock = new THREE.Clock();
+ 
+function tick(){
+  requestAnimationFrame(tick);
+  const dt = clock.getDelta(); t += dt;
+ 
+  // Heartbeat Extractor
+  rawBass += (getBass() - rawBass) * 0.15; 
+  let heartbeatWave = Math.sin(t * 3.5) * 0.5 + 0.5; // Onda pulsante sutil
+  pulseVal = rawBass * (0.5 + heartbeatWave * 0.5); // Combina bajo con latido orgánico
+ 
+  tiltBase = Math.sin(t * 1.2) * 6; // Flote de la UI
+ 
+  cinematicPass.uniforms.uTime.value = t;
+  bhG.children.forEach(c => {
+    if(c.material && c.material.uniforms) {
+      if(c.material.uniforms.uT) c.material.uniforms.uT.value = t;
+      if(c.material.uniforms.uPulse) c.material.uniforms.uPulse.value = pulseVal; // Pulso inyectado al shader
+    }
+  });
+  bhG.rotation.y += dt * 0.04; 
+ 
+  farStars.rotation.y += dt * 0.0004; midStars.rotation.y += dt * 0.0008; nearStars.rotation.y -= dt * 0.0020; 
+  
+  farStars.material.uniforms.uOpacity.value = 0.9 * finalOpacity; midStars.material.uniforms.uOpacity.value = 0.9 * finalOpacity;
+  nearStars.material.uniforms.uOpacity.value = 0.9 * finalOpacity; dustSys.material.uniforms.uOpacity.value = 0.08 * finalOpacity;
+  
+  farStars.material.uniforms.uTime.value = t; midStars.material.uniforms.uTime.value = t; nearStars.material.uniforms.uTime.value = t;
+ 
+  // Animar Constelaciones
+  holoGroup.children.forEach(c => {
+    c.position.y = Math.sin(t + c.userData.phase) * 1.5;
+    c.lookAt(camera.position); // Textos miran a cámara
+  });
+
+  // Animar Estrellas Fugaces
+  shootingStars.forEach(ss => {
+    if(!ss.userData.active) {
+      ss.userData.timer -= 1;
+      if(ss.userData.timer <= 0 && finalOpacity > 0.5) { // No disparar si el universo colapsa
+        ss.userData.active = true;
+        const startX = (Math.random()-0.5)*150, startY = 30 + Math.random()*20, startZ = (Math.random()-0.5)*150;
+        ss.userData.pos.set(startX, startY, startZ);
+        ss.userData.dir.set((Math.random()-0.5), -1, (Math.random()-0.5)).normalize();
+      }
+    } else {
+      ss.userData.pos.addScaledVector(ss.userData.dir, ss.userData.speed);
+      const end = ss.userData.pos.clone().addScaledVector(ss.userData.dir, -ss.userData.length);
+      ss.geometry.setFromPoints([ss.userData.pos, end]);
+      if(ss.userData.pos.y < -50) {
+        ss.userData.active = false; ss.userData.timer = 100 + Math.random()*500;
+        ss.geometry.setFromPoints([new THREE.Vector3(0,0,0), new THREE.Vector3(0,0,0)]); // Esconder
+      }
+    }
+  });
+
+  const dp = dustGeo.attributes.position;
+  for(let i=0; i<dustCount; i++) { let y = dp.getY(i) + dt * 0.6; if(y > 60) y = -60; dp.setY(i, y); }
+  dp.needsUpdate = true;
+ 
+  tX += (mX * 5.0 - tX) * 0.02; tY += (mY * 3.0 - tY) * 0.02;
+  camDist += (camDistT - camDist) * 0.015; camH += (camHT - camH) * 0.015;
+  camAngle += dt * (camPhase === 'end' ? 0.08 : 0.02);
+ 
+  // Handheld Micro-Shake + Cinematic Breathing
+  const breatheX = (Math.sin(t * 0.3) + Math.sin(t * 0.8) * 0.4) * 0.6;
+  const breatheY = (Math.cos(t * 0.25) + Math.cos(t * 0.7) * 0.4) * 0.5;
+  const shakeX = (Math.sin(t * 3.1) + Math.cos(t * 4.5)) * 0.02; 
+  const shakeY = (Math.cos(t * 2.8) + Math.sin(t * 3.7)) * 0.02;
+ 
+  camera.position.set(Math.cos(camAngle) * camDist + tX + breatheX + shakeX, camH + breatheY + shakeY, Math.sin(camAngle) * camDist);
+  camera.lookAt(tX * 0.3, tY * 0.3, 0);
+ 
+  // Bloom reactivo al HEARTBEAT
+  if(camPhase !== 'end') bloom.strength = 0.65 + (pulseVal * 0.35); 
+  else bloom.strength *= 0.92; // Colapso oscuro instantáneo
+ 
+  // Audio Muerte Espacial
+  if(sndEl) {
+    let targetVol = (camPhase === 'end') ? Math.max(0, finalOpacity * 0.8) : 1.0;
+    sndEl.volume += (targetVol - sndEl.volume) * 0.04; 
+  }
+ 
+  composer.render();
+}
+ 
+let cx=W/2, cy=H/2, c2x=W/2, c2y=H/2;
+document.addEventListener('mousemove', e => { cx=e.clientX; cy=e.clientY; });
+function updateCursor(){
+  c2x += (cx - c2x) * 0.12; c2y += (cy - c2y) * 0.12;
+  const curEl = document.getElementById('cur'), cur2El = document.getElementById('cur2');
+  if(curEl && cur2El){ curEl.style.left = `${cx}px`; curEl.style.top = `${cy}px`; cur2El.style.left = `${c2x}px`; cur2El.style.top = `${c2y}px`; }
+  requestAnimationFrame(updateCursor);
+}
+updateCursor();
+window.addEventListener('resize',()=>{ const w=window.innerWidth, h=window.innerHeight; camera.aspect=w/h; camera.updateProjectionMatrix(); renderer.setSize(w,h); composer.setSize(w,h); });
+tick();
+</script>
+</body>
+</html>
